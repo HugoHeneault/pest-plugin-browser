@@ -60,6 +60,14 @@ final class Playwright
     private static ?string $host = null;
 
     /**
+     * The URL of an externally-managed Playwright server.
+     *
+     * When set, the plugin will skip spawning a local `playwright run-server`
+     * process and connect to the provided WebSocket endpoint instead.
+     */
+    private static ?string $playwrightUrl = null;
+
+    /**
      * Get a browser factory for the given browser type.
      */
     public static function browser(BrowserType $browserType): BrowserFactory
@@ -153,6 +161,22 @@ final class Playwright
     public static function host(): ?string
     {
         return self::$host;
+    }
+
+    /**
+     * Set the URL of an externally-managed Playwright server.
+     */
+    public static function setPlaywrightUrl(?string $url): void
+    {
+        self::$playwrightUrl = $url;
+    }
+
+    /**
+     * Get the URL of the externally-managed Playwright server, if any.
+     */
+    public static function playwrightUrl(): ?string
+    {
+        return self::$playwrightUrl;
     }
 
     /**

@@ -63,6 +63,14 @@ final class Plugin implements Bootable, HandlesArguments, Terminable // @pest-ar
      */
     public function handleArguments(array $arguments): array
     {
+        $this->applyEnvironmentDefaults();
+
+        $playwrightUrl = $this->popArgumentValue('--playwright-url', $arguments);
+
+        if ($playwrightUrl !== null) {
+            Playwright::setPlaywrightUrl($playwrightUrl);
+        }
+
         if ($this->hasArgument('--headed', $arguments)) {
             Playwright::headed();
 
@@ -144,6 +152,20 @@ final class Plugin implements Bootable, HandlesArguments, Terminable // @pest-ar
             }
 
             throw $e;
+        }
+    }
+
+    /**
+     * Applies environment-variable defaults for plugin options.
+     *
+     * CLI flags take precedence: env values are written first, CLI parsing overrides them.
+     */
+    private function applyEnvironmentDefaults(): void
+    {
+        $envPlaywrightUrl = getenv('PEST_PLAYWRIGHT_URL');
+
+        if (is_string($envPlaywrightUrl) && $envPlaywrightUrl !== '') {
+            Playwright::setPlaywrightUrl($envPlaywrightUrl);
         }
     }
 

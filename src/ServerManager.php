@@ -11,6 +11,7 @@ use Pest\Browser\Drivers\NullableHttpServer;
 use Pest\Browser\Playwright\Playwright;
 use Pest\Browser\Playwright\Servers\AlreadyStartedPlaywrightServer;
 use Pest\Browser\Playwright\Servers\PlaywrightNpmServer;
+use Pest\Browser\Playwright\Servers\RemotePlaywrightServer;
 use Pest\Browser\Support\PackageJsonDirectory;
 use Pest\Browser\Support\Port;
 use Pest\Plugins\Parallel;
@@ -57,6 +58,14 @@ final class ServerManager
     {
         if (Parallel::isWorker()) {
             return AlreadyStartedPlaywrightServer::fromPersisted();
+        }
+
+        if (($remoteUrl = Playwright::playwrightUrl()) !== null) {
+            $remote = RemotePlaywrightServer::fromUrl($remoteUrl);
+
+            AlreadyStartedPlaywrightServer::persist($remote->host, $remote->port);
+
+            return $this->playwright ??= $remote;
         }
 
         $port = Port::find();

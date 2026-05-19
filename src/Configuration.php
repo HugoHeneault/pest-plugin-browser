@@ -106,6 +106,19 @@ final readonly class Configuration
     }
 
     /**
+     * Connects to an externally-managed Playwright server instead of spawning a local one.
+     *
+     * Useful for Docker / CI setups that run `playwright run-server` in a sidecar container,
+     * or for pointing Playwright at an alternative Chromium-compatible backend.
+     */
+    public function withPlaywrightUrl(?string $url): self
+    {
+        Playwright::setPlaywrightUrl($url);
+
+        return $this;
+    }
+
+    /**
      * Enables debug mode for assertions.
      */
     public function debug(): self
