@@ -60,6 +60,12 @@ final class Playwright
     private static ?string $host = null;
 
     /**
+     * The path to a custom browser binary that Playwright should launch
+     * instead of its bundled Chromium build.
+     */
+    private static ?string $executablePath = null;
+
+    /**
      * Get a browser factory for the given browser type.
      */
     public static function browser(BrowserType $browserType): BrowserFactory
@@ -153,6 +159,22 @@ final class Playwright
     public static function host(): ?string
     {
         return self::$host;
+    }
+
+    /**
+     * Set the path to a custom browser binary for Playwright to launch.
+     */
+    public static function setExecutablePath(?string $path): void
+    {
+        self::$executablePath = $path;
+    }
+
+    /**
+     * Get the path to the custom browser binary, if any.
+     */
+    public static function executablePath(): ?string
+    {
+        return self::$executablePath;
     }
 
     /**

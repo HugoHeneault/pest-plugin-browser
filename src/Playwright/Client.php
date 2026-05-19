@@ -51,11 +51,7 @@ final class Client
         if (! $this->websocketConnection instanceof WebsocketConnection) {
             $browser = Playwright::defaultBrowserType()->toPlaywrightName();
 
-            $launchOptions = json_encode([
-                'headless' => Playwright::isHeadless(),
-                'ignoreHTTPSErrors' => true,
-                'bypassCSP' => true,
-            ]);
+            $launchOptions = json_encode($this->buildLaunchOptions());
 
             $this->websocketConnection = connect(
                 "ws://$url?browser=$browser&launch-options=$launchOptions",
@@ -126,6 +122,27 @@ final class Client
     public function timeout(): int
     {
         return $this->timeout;
+    }
+
+    /**
+     * Builds the launch options forwarded to Playwright's `run-server` as the
+     * `launch-options` query parameter.
+     *
+     * @return array<string, mixed>
+     */
+    private function buildLaunchOptions(): array
+    {
+        $options = [
+            'headless' => Playwright::isHeadless(),
+            'ignoreHTTPSErrors' => true,
+            'bypassCSP' => true,
+        ];
+
+        if (($executablePath = Playwright::executablePath()) !== null) {
+            $options['executablePath'] = $executablePath;
+        }
+
+        return $options;
     }
 
     /**

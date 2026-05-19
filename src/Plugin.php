@@ -63,6 +63,14 @@ final class Plugin implements Bootable, HandlesArguments, Terminable // @pest-ar
      */
     public function handleArguments(array $arguments): array
     {
+        $this->applyEnvironmentDefaults();
+
+        $executablePath = $this->popArgumentValue('--browser-executable-path', $arguments);
+
+        if ($executablePath !== null) {
+            Playwright::setExecutablePath($executablePath);
+        }
+
         if ($this->hasArgument('--headed', $arguments)) {
             Playwright::headed();
 
@@ -144,6 +152,20 @@ final class Plugin implements Bootable, HandlesArguments, Terminable // @pest-ar
             }
 
             throw $e;
+        }
+    }
+
+    /**
+     * Applies environment-variable defaults for plugin options.
+     *
+     * CLI flags take precedence: env values are written first, CLI parsing overrides them.
+     */
+    private function applyEnvironmentDefaults(): void
+    {
+        $envExecutablePath = getenv('PEST_BROWSER_EXECUTABLE_PATH');
+
+        if (is_string($envExecutablePath) && $envExecutablePath !== '') {
+            Playwright::setExecutablePath($envExecutablePath);
         }
     }
 

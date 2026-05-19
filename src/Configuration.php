@@ -106,6 +106,20 @@ final readonly class Configuration
     }
 
     /**
+     * Points Playwright at a custom browser binary (Obscura, Chrome channel build,
+     * ungoogled-chromium, ...) instead of its bundled Chromium.
+     *
+     * The path is forwarded to Playwright's launch options as `executablePath`
+     * and must point to a binary that speaks the Chrome DevTools Protocol.
+     */
+    public function withExecutablePath(?string $path): self
+    {
+        Playwright::setExecutablePath($path);
+
+        return $this;
+    }
+
+    /**
      * Enables debug mode for assertions.
      */
     public function debug(): self
